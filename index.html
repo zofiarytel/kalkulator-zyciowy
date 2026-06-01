@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Życiowy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --accent: #1a3a2a;
+    --accent2: #2d6a4f;
+    --accent-light: #e8f4ee;
+    --text: #1a1a18;
+    --text2: #5a5a52;
+    --text3: #9a9a90;
+    --border: #e0dcd4;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--accent);
+    color: white;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    background: #6fcf97;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .nav-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .hero {
+    background: var(--accent);
+    color: white;
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(111,207,151,0.2);
+    border: 1px solid rgba(111,207,151,0.4);
+    color: #6fcf97;
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span { color: #6fcf97; }
+
+  .hero p {
+    color: rgba(255,255,255,0.65);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+
+  .tabs-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 400;
+  }
+
+  .tab-btn.active, .tab-btn:hover {
+    background: white;
+    color: var(--accent);
+    border-color: white;
+    font-weight: 500;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+    color: var(--accent);
+  }
+
+  .section-sub {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 1.25rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 580px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-group label {
+    font-size: 0.82rem;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent2);
+    background: white;
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+
+  .toggle-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-btn {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text2);
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .calc-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 28px;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  .calc-btn:hover { background: var(--accent2); }
+  .calc-btn:active { transform: scale(0.99); }
+
+  .calc-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .results {
+    display: none;
+    margin-top: 1.25rem;
+    background: var(--accent-light);
+    border: 1px solid #c3e6d4;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+
+  .results.visible { display: block; }
+
+  .results-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent2);
+    margin-bottom: 1.2rem;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .result-item {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    border: 1px solid #c3e6d4;
+  }
+
+  .result-item .r-label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+
+  .result-item .r-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .result-item.highlight .r-value { color: var(--accent2); }
+  .result-item.highlight { background: var(--accent); border-color: var(--accent); }
+  .result-item.highlight .r-label { color: rgba(255,255,255,0.7); }
+  .result-item.highlight .r-value { color: white; }
+
+  .result-breakdown {
+    margin-top: 1rem;
+    border-top: 1px solid #c3e6d4;
+    padding-top: 1rem;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    padding: 4px 0;
+    color: var(--text2);
+  }
+
+  .breakdown-row span:last-child { color: var(--red); font-weight: 500; }
+  .breakdown-row.positive span:last-child { color: var(--accent2); }
+
+  .ad-banner {
+    background: var(--surface2);
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+    color: var(--text3);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    margin: 1.25rem 0;
+  }
+
+  .letter-output {
+    display: none;
+    margin-top: 1.25rem;
+  }
+
+  .letter-output.visible { display: block; }
+
+  .letter-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 200px;
+    position: relative;
+  }
+
+  .letter-box.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text3);
+    font-style: italic;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .copy-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 18px;
+    font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text2);
+    margin-top: 0.75rem;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { border-color: var(--accent2); color: var(--accent); }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .tool-card:hover {
+    border-color: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,58,42,0.1);
+  }
+
+  .tool-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .tool-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  .tool-desc {
+    font-size: 0.78rem;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent2);
+    border-radius: 100px;
+    padding: 2px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    margin-top: 8px;
+  }
+
+  .error-msg {
+    color: var(--red);
+    font-size: 0.82rem;
+    margin-top: 8px;
+    display: none;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text3);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    KalkulatorŻyciowy
+  </div>
+  <button class="nav-pill" onclick="showSection('pisma')">✉ Generator Pism</button>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">🇵🇱 Dla Polaków</div>
+  <h1>Oblicz, zaplanuj,<br><span>żyj mądrzej</span></h1>
+  <p>Kalkulatory finansowe i generator pism urzędowych — wszystko po polsku, zawsze aktualne.</p>
+  <div class="tabs-row">
+    <button class="tab-btn active" onclick="showSection('kalkulatory')">🧮 Kalkulatory</button>
+    <button class="tab-btn" onclick="showSection('pisma')">✉ Generator Pism</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- KALKULATORY -->
+  <div id="sec-kalkulatory" class="section active">
+    <div class="section-title">Kalkulatory</div>
+    <div class="section-sub">Wybierz kalkulator który Cię interesuje</div>
+
+    <div class="tools-grid">
+      <div class="tool-card" onclick="showCalc('brutto')">
+        <span class="tool-icon">💰</span>
+        <div class="tool-name">Brutto → Netto</div>
+        <div class="tool-desc">Ile dostaniesz na rękę? UoP, B2B, umowa zlecenie.</div>
+        <span class="badge">Najpopularniejszy</span>
+      </div>
+      <div class="tool-card" onclick="showCalc('kredyt')">
+        <span class="tool-icon">🏠</span>
+        <div class="tool-name">Kalkulator Kredytu</div>
+        <div class="tool-desc">Rata miesięczna, całkowity koszt, harmonogram.</div>
+      </div>
+      <div class="tool-card" onclick="showCalc('odprawa')">
+        <span class="tool-icon">⚖️</span>
+        <div class="tool-name">Odprawa przy zwolnieniu</div>
+        <div class="tool-desc">Ile Ci się należy przy rozwiązaniu umowy?</div>
+      </div>
+    </div>
+
+    <!-- Kalkulator Brutto/Netto -->
+    <div id="calc-brutto" style="display:none">
+      <div class="card">
+        <div class="card-label">Kalkulator Brutto → Netto 2024</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Wynagrodzenie brutto (zł)</label>
+            <input type="number" id="brutto-kwota" placeholder="np. 7000" min="0">
+          </div>
+          <div class="form-group">
+            <label>Forma zatrudnienia</label>
+            <div class="toggle-group" style="margin-top:4px">
+              <button class="toggle-btn active" onclick="setZatr(this,'uop')">Umowa o pracę</button>
+              <button class="toggle-btn" onclick="setZatr(this,'zlecenie')">Zlecenie</button>
+              <button class="toggle-btn" onclick="setZatr(this,'b2b')">B2B</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row" id="uop-options">
+          <div class="form-group">
+            <label>Ulga podatkowa</label>
+            <div class="toggle-group" style="margin-top:4px">
+              <button class="toggle-btn active" onclick="setUlga(this,true)">Tak (PIT-2)</button>
+              <button class="toggle-btn" onclick="setUlga(this,false)">Nie</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Praca poza miejscem zamieszkania</label>
+            <div class="toggle-group" style="margin-top:4px">
+              <button class="toggle-btn" onclick="setPPZ(this,true)">Tak (+50% KUP)</button>
+              <button class="toggle-btn active" onclick="setPPZ(this,false)">Nie</button>
+            </div>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="obliczBrutto()">Oblicz wynagrodzenie netto</button>
+
+        <div id="brutto-results" class="results">
+          <div class="results-title">Wynik obliczeń</div>
+          <div class="result-grid" id="brutto-grid"></div>
+          <div class="result-breakdown" id="brutto-breakdown"></div>
+        </div>
+      </div>
+
+      <div class="ad-banner">[ MIEJSCE NA REKLAMĘ — GOOGLE ADSENSE ]</div>
+    </div>
+
+    <!-- Kalkulator Kredytu -->
+    <div id="calc-kredyt" style="display:none">
+      <div class="card">
+        <div class="card-label">Kalkulator Kredytu Hipotecznego</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kwota kredytu (zł)</label>
+            <input type="number" id="kredyt-kwota" placeholder="np. 400000" min="0">
+          </div>
+          <div class="form-group">
+            <label>Okres kredytowania (lata)</label>
+            <input type="number" id="kredyt-lata" placeholder="np. 25" min="1" max="35">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Oprocentowanie roczne (%)</label>
+            <input type="number" id="kredyt-stopa" placeholder="np. 7.5" step="0.1" min="0">
+          </div>
+          <div class="form-group">
+            <label>Rodzaj rat</label>
+            <div class="toggle-group" style="margin-top:4px">
+              <button class="toggle-btn active" onclick="setRaty(this,'rowne')">Równe</button>
+              <button class="toggle-btn" onclick="setRaty(this,'malejace')">Malejące</button>
+            </div>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="obliczKredyt()">Oblicz ratę</button>
+
+        <div id="kredyt-results" class="results">
+          <div class="results-title">Wynik obliczeń</div>
+          <div class="result-grid" id="kredyt-grid"></div>
+          <div class="result-breakdown" id="kredyt-breakdown"></div>
+        </div>
+      </div>
+      <div class="ad-banner">[ MIEJSCE NA REKLAMĘ — GOOGLE ADSENSE ]</div>
+    </div>
+
+    <!-- Kalkulator Odprawa -->
+    <div id="calc-odprawa" style="display:none">
+      <div class="card">
+        <div class="card-label">Kalkulator Odprawy przy Zwolnieniu</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Miesięczne wynagrodzenie brutto (zł)</label>
+            <input type="number" id="odp-placa" placeholder="np. 6000" min="0">
+          </div>
+          <div class="form-group">
+            <label>Staż pracy u pracodawcy</label>
+            <div class="toggle-group" style="margin-top:4px">
+              <button class="toggle-btn active" onclick="setStaz(this,1)">do 2 lat</button>
+              <button class="toggle-btn" onclick="setStaz(this,2)">2–8 lat</button>
+              <button class="toggle-btn" onclick="setStaz(this,3)">ponad 8 lat</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Powód rozwiązania umowy</label>
+            <select id="odp-powod">
+              <option value="likwidacja">Likwidacja stanowiska / zwolnienia grupowe</option>
+              <option value="wypowiedzenie">Wypowiedzenie przez pracodawcę</option>
+              <option value="porozumienie">Porozumienie stron</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Wielkość firmy</label>
+            <div class="toggle-group" style="margin-top:4px">
+              <button class="toggle-btn active" onclick="setFirma(this,false)">do 20 pracowników</button>
+              <button class="toggle-btn" onclick="setFirma(this,true)">ponad 20</button>
+            </div>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="obliczOdprawe()">Oblicz odprawę</button>
+
+        <div id="odp-results" class="results">
+          <div class="results-title">Wynik obliczeń</div>
+          <div class="result-grid" id="odp-grid"></div>
+          <div class="result-breakdown" id="odp-breakdown"></div>
+        </div>
+      </div>
+      <div class="ad-banner">[ MIEJSCE NA REKLAMĘ — GOOGLE ADSENSE ]</div>
+    </div>
+  </div>
+
+  <!-- PISMA -->
+  <div id="sec-pisma" class="section">
+    <div class="section-title">Generator Pism Urzędowych</div>
+    <div class="section-sub">Wypełnij formularz — AI napisze profesjonalne pismo za Ciebie</div>
+
+    <div class="tools-grid">
+      <div class="tool-card" onclick="showPismo('reklamacja')">
+        <span class="tool-icon">📦</span>
+        <div class="tool-name">Reklamacja</div>
+        <div class="tool-desc">Wadliwy produkt, zła usługa, brak zwrotu.</div>
+        <span class="badge">Najczęstsze</span>
+      </div>
+      <div class="tool-card" onclick="showPismo('mandat')">
+        <span class="tool-icon">🚗</span>
+        <div class="tool-name">Odwołanie od mandatu</div>
+        <div class="tool-desc">Niesłuszny mandat? Odwołaj się skutecznie.</div>
+      </div>
+      <div class="tool-card" onclick="showPismo('wypowiedzenie')">
+        <span class="tool-icon">📝</span>
+        <div class="tool-name">Wypowiedzenie umowy</div>
+        <div class="tool-desc">Umowa o pracę, najem, abonament, usługi.</div>
+      </div>
+      <div class="tool-card" onclick="showPismo('skarga')">
+        <span class="tool-icon">⚖️</span>
+        <div class="tool-name">Skarga / Wniosek</div>
+        <div class="tool-desc">Do urzędu, firmy, UOKiK, rzecznika.</div>
+      </div>
+    </div>
+
+    <div id="pismo-form" style="display:none">
+      <div class="card">
+        <div class="card-label" id="pismo-label">Formularz pisma</div>
+
+        <div id="form-reklamacja" class="pismo-fields" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nazwa firmy / sprzedawcy</label>
+              <input type="text" id="rek-firma" placeholder="np. MediaMarkt Sp. z o.o.">
+            </div>
+            <div class="form-group">
+              <label>Produkt / usługa</label>
+              <input type="text" id="rek-produkt" placeholder="np. laptop Samsung, naprawa auta">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Data zakupu / zawarcia umowy</label>
+              <input type="date" id="rek-data">
+            </div>
+            <div class="form-group">
+              <label>Czego żądasz?</label>
+              <select id="rek-zadanie">
+                <option value="zwrot">Zwrotu pieniędzy</option>
+                <option value="naprawa">Naprawy / wymiany</option>
+                <option value="odszkodowanie">Odszkodowania</option>
+                <option value="inne">Innego rozwiązania</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Opisz problem (co się stało?)</label>
+            <textarea id="rek-opis" placeholder="Opisz dokładnie co jest wadliwe, kiedy to odkryłeś, jakie szkody poniosłeś..."></textarea>
+          </div>
+        </div>
+
+        <div id="form-mandat" class="pismo-fields" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Numer mandatu</label>
+              <input type="text" id="man-nr" placeholder="np. AB 1234567">
+            </div>
+            <div class="form-group">
+              <label>Data wystawienia</label>
+              <input type="date" id="man-data">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Organ wystawiający</label>
+              <input type="text" id="man-organ" placeholder="np. Komenda Policji w Warszawie">
+            </div>
+            <div class="form-group">
+              <label>Kwota mandatu (zł)</label>
+              <input type="number" id="man-kwota" placeholder="np. 500">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Dlaczego mandat jest niesłuszny?</label>
+            <textarea id="man-uzasadnienie" placeholder="Opisz okoliczności, dlaczego nie zgadzasz się z mandatem, jakie masz dowody..."></textarea>
+          </div>
+        </div>
+
+        <div id="form-wypowiedzenie" class="pismo-fields" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Podmiot wypowiadający</label>
+              <input type="text" id="wyp-nadawca" placeholder="Twoje imię i nazwisko / firma">
+            </div>
+            <div class="form-group">
+              <label>Adresat (firma)</label>
+              <input type="text" id="wyp-firma" placeholder="np. Orange Polska S.A.">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Typ umowy</label>
+              <select id="wyp-typ">
+                <option value="praca">Umowa o pracę</option>
+                <option value="najem">Umowa najmu</option>
+                <option value="abonament">Umowa abonamentowa</option>
+                <option value="usluga">Umowa o usługi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Numer umowy (opcjonalnie)</label>
+              <input type="text" id="wyp-nr" placeholder="np. UMW/2023/0045">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Powód wypowiedzenia (opcjonalnie)</label>
+            <textarea id="wyp-powod" placeholder="Możesz podać powód lub zostawić puste..."></textarea>
+          </div>
+        </div>
+
+        <div id="form-skarga" class="pismo-fields" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Do kogo kierujesz skargę?</label>
+              <input type="text" id="sk-adresat" placeholder="np. UOKiK, Rzecznik Praw Konsumenta">
+            </div>
+            <div class="form-group">
+              <label>Dotyczy firmy / osoby</label>
+              <input type="text" id="sk-dotyczy" placeholder="np. XYZ Telecom Sp. z o.o.">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Opis sytuacji i żądania</label>
+            <textarea id="sk-opis" placeholder="Opisz szczegółowo co się stało, kiedy, jakie szkody poniosłeś i czego oczekujesz..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:1rem">
+          <label>Twoje dane (imię i nazwisko)</label>
+          <input type="text" id="pismo-nadawca" placeholder="np. Jan Kowalski">
+        </div>
+
+        <div class="error-msg" id="pismo-error">Wypełnij wszystkie wymagane pola.</div>
+        <button class="calc-btn" id="pismo-btn" onclick="generujPismo()" style="margin-top:1rem">
+          ✨ Generuj pismo z AI
+        </button>
+      </div>
+
+      <div class="ad-banner">[ MIEJSCE NA REKLAMĘ — GOOGLE ADSENSE ]</div>
+
+      <div id="letter-output" class="letter-output">
+        <div class="card-label" style="margin-bottom:0.75rem">Wygenerowane pismo</div>
+        <div id="letter-box" class="letter-box"></div>
+        <button class="copy-btn" onclick="kopiujPismo()">📋 Kopiuj treść</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © 2024 KalkulatorŻyciowy.pl · Dane mają charakter informacyjny i nie stanowią porady prawnej ani podatkowej.
+</footer>
+
+<script>
+  let zatrType = 'uop';
+  let ulgaOn = true;
+  let ppzOn = false;
+  let ratyType = 'rowne';
+  let stazLevel = 1;
+  let duzaFirma = false;
+  let currentPismo = null;
+
+  function showSection(s) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('sec-' + s).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      if (btn.textContent.toLowerCase().includes(s === 'kalkulatory' ? 'kalkulator' : 'pism')) {
+        btn.classList.add('active');
+      }
+    });
+  }
+
+  function showCalc(id) {
+    document.querySelectorAll('[id^="calc-"]').forEach(el => el.style.display = 'none');
+    document.getElementById('calc-' + id).style.display = 'block';
+    document.getElementById('calc-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showPismo(id) {
+    currentPismo = id;
+    document.getElementById('pismo-form').style.display = 'block';
+    document.querySelectorAll('.pismo-fields').forEach(el => el.style.display = 'none');
+    document.getElementById('form-' + id).style.display = 'block';
+    const labels = {
+      reklamacja: 'Formularz Reklamacji',
+      mandat: 'Odwołanie od Mandatu',
+      wypowiedzenie: 'Wypowiedzenie Umowy',
+      skarga: 'Skarga / Wniosek'
+    };
+    document.getElementById('pismo-label').textContent = labels[id];
+    document.getElementById('letter-output').classList.remove('visible');
+    document.getElementById('pismo-error').style.display = 'none';
+    document.getElementById('pismo-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function setZatr(btn, val) {
+    zatrType = val;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('uop-options').style.display = val === 'uop' ? 'grid' : 'none';
+  }
+
+  function setUlga(btn, val) {
+    ulgaOn = val;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setPPZ(btn, val) {
+    ppzOn = val;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setRaty(btn, val) {
+    ratyType = val;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setStaz(btn, val) {
+    stazLevel = val;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setFirma(btn, val) {
+    duzaFirma = val;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('pl-PL') + ' zł';
+  }
+
+  function obliczBrutto() {
+    const brutto = parseFloat(document.getElementById('brutto-kwota').value);
+    if (!brutto || brutto <= 0) { alert('Podaj wynagrodzenie brutto'); return; }
+
+    let netto, skladki = {}, podatek = 0;
+
+    if (zatrType === 'uop') {
+      const emerytalna = brutto * 0.0976;
+      const rentowa = brutto * 0.015;
+      const chorobowa = brutto * 0.0245;
+      const zdrowotna_podstawa = brutto - emerytalna - rentowa - chorobowa;
+      const zdrowotna = zdrowotna_podstawa * 0.09;
+      const kup = ppzOn ? 300 : 250;
+      const ulga = ulgaOn ? 300 : 0;
+      const podstawa_pit = Math.max(0, brutto - emerytalna - rentowa - chorobowa - kup);
+      const pit = Math.max(0, podstawa_pit * 0.12 - ulga);
+      netto = brutto - emerytalna - rentowa - chorobowa - zdrowotna - pit;
+      skladki = { 'Emerytalna (9,76%)': emerytalna, 'Rentowa (1,5%)': rentowa, 'Chorobowa (2,45%)': chorobowa, 'Zdrowotna (9%)': zdrowotna };
+      podatek = pit;
+    } else if (zatrType === 'zlecenie') {
+      const kup = brutto * 0.20;
+      const pit = (brutto - kup) * 0.12;
+      const zdrowotna = brutto * 0.09;
+      netto = brutto - pit - zdrowotna;
+      skladki = { 'Zdrowotna (9%)': zdrowotna };
+      podatek = pit;
+    } else {
+      const zus_maly = 331.26;
+      const zdrowotna = brutto * 0.049;
+      const pit = (brutto - zus_maly) * 0.19;
+      netto = brutto - zus_maly - zdrowotna - pit;
+      skladki = { 'ZUS mały (ryczałt)': zus_maly, 'Zdrowotna (4,9%)': zdrowotna };
+      podatek = pit;
+    }
+
+    const grid = document.getElementById('brutto-grid');
+    grid.innerHTML = `
+      <div class="result-item highlight"><div class="r-label">Netto (na rękę)</div><div class="r-value">${fmt(netto)}</div></div>
+      <div class="result-item"><div class="r-label">Brutto</div><div class="r-value">${fmt(brutto)}</div></div>
+      <div class="result-item"><div class="r-label">Podatek PIT</div><div class="r-value">${fmt(podatek)}</div></div>
+      <div class="result-item"><div class="r-label">Efekt. stopa</div><div class="r-value">${((1 - netto/brutto)*100).toFixed(1)}%</div></div>
+    `;
+
+    let breakdown = '';
+    for (const [k, v] of Object.entries(skladki)) {
+      breakdown += `<div class="breakdown-row"><span>${k}</span><span>−${fmt(v)}</span></div>`;
+    }
+    breakdown += `<div class="breakdown-row"><span>Podatek dochodowy</span><span>−${fmt(podatek)}</span></div>`;
+    breakdown += `<div class="breakdown-row positive"><span><strong>Do wypłaty</strong></span><span style="color:var(--accent2)">+${fmt(netto)}</span></div>`;
+    document.getElementById('brutto-breakdown').innerHTML = breakdown;
+    document.getElementById('brutto-results').classList.add('visible');
+  }
+
+  function obliczKredyt() {
+    const P = parseFloat(document.getElementById('kredyt-kwota').value);
+    const n = parseFloat(document.getElementById('kredyt-lata').value) * 12;
+    const r = parseFloat(document.getElementById('kredyt-stopa').value) / 100 / 12;
+
+    if (!P || !n || !r) { alert('Wypełnij wszystkie pola'); return; }
+
+    let rata, suma;
+    if (ratyType === 'rowne') {
+      rata = P * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
+      suma = rata * n;
+    } else {
+      const kapital = P / n;
+      rata = kapital + P * r;
+      suma = kapital * n + P * r * (n + 1) / 2;
+    }
+
+    const odsetki = suma - P;
+
+    const grid = document.getElementById('kredyt-grid');
+    grid.innerHTML = `
+      <div class="result-item highlight"><div class="r-label">Rata miesięczna</div><div class="r-value">${fmt(rata)}</div></div>
+      <div class="result-item"><div class="r-label">Łącznie do spłaty</div><div class="r-value">${fmt(suma)}</div></div>
+      <div class="result-item"><div class="r-label">Koszt odsetek</div><div class="r-value">${fmt(odsetki)}</div></div>
+      <div class="result-item"><div class="r-label">RRSO (szacunek)</div><div class="r-value">${(parseFloat(document.getElementById('kredyt-stopa').value) * 1.05).toFixed(2)}%</div></div>
+    `;
+
+    document.getElementById('kredyt-breakdown').innerHTML = `
+      <div class="breakdown-row positive"><span>Kwota kredytu</span><span style="color:var(--accent2)">${fmt(P)}</span></div>
+      <div class="breakdown-row"><span>Odsetki łącznie</span><span>+${fmt(odsetki)}</span></div>
+      <div class="breakdown-row"><span>Całkowity koszt</span><span>${fmt(suma)}</span></div>
+      <div class="breakdown-row"><span>Nadpłata (%)</span><span>${((odsetki/P)*100).toFixed(1)}%</span></div>
+    `;
+    document.getElementById('kredyt-results').classList.add('visible');
+  }
+
+  function obliczOdprawe() {
+    const placa = parseFloat(document.getElementById('odp-placa').value);
+    if (!placa) { alert('Podaj wynagrodzenie'); return; }
+
+    const powod = document.getElementById('odp-powod').value;
+    let odprawa = 0, info = '';
+
+    if (!duzaFirma) {
+      info = 'Firma zatrudnia do 20 pracowników — przepisy o zwolnieniach grupowych nie obowiązują. Odprawa tylko przy likwidacji.';
+      if (powod === 'likwidacja') {
+        const mnozy = stazLevel === 1 ? 1 : stazLevel === 2 ? 2 : 3;
+        odprawa = placa * mnozy;
+      }
+    } else {
+      if (powod === 'likwidacja' || powod === 'wypowiedzenie') {
+        const mnozy = stazLevel === 1 ? 1 : stazLevel === 2 ? 2 : 3;
+        odprawa = placa * mnozy;
+        const cap = 15 * 4666.51;
+        if (odprawa > cap) { odprawa = cap; info = 'Odprawa ograniczona do 15-krotności minimalnego wynagrodzenia.'; }
+      } else {
+        info = 'Przy porozumieniu stron odprawa nie jest obowiązkowa — zależy od negocjacji.';
+      }
+    }
+
+    const grid = document.getElementById('odp-grid');
+    if (odprawa > 0) {
+      const mnozy = stazLevel === 1 ? 1 : stazLevel === 2 ? 2 : 3;
+      grid.innerHTML = `
+        <div class="result-item highlight"><div class="r-label">Odprawa brutto</div><div class="r-value">${fmt(odprawa)}</div></div>
+        <div class="result-item"><div class="r-label">Podstawa (×${mnozy})</div><div class="r-value">${mnozy} mies.</div></div>
+        <div class="result-item"><div class="r-label">Odprawa netto (~)</div><div class="r-value">${fmt(odprawa * 0.82)}</div></div>
+      `;
+    } else {
+      grid.innerHTML = `<div class="result-item"><div class="r-label">Odprawa</div><div class="r-value" style="font-size:1rem;color:var(--red)">Nie przysługuje</div></div>`;
+    }
+
+    document.getElementById('odp-breakdown').innerHTML = info
+      ? `<div class="breakdown-row" style="color:var(--gold)"><span>ℹ️ ${info}</span></div>`
+      : `<div class="breakdown-row positive"><span>Termin wypłaty</span><span style="color:var(--accent2)">W dniu rozwiązania umowy</span></div>`;
+
+    document.getElementById('odp-results').classList.add('visible');
+  }
+
+  function generujPismo() {
+    const nadawca = document.getElementById('pismo-nadawca').value.trim();
+    if (!nadawca) {
+      document.getElementById('pismo-error').style.display = 'block';
+      return;
+    }
+
+    const dzis = new Date().toLocaleDateString('pl-PL');
+    let tekst = '';
+
+    if (currentPismo === 'reklamacja') {
+      const firma = document.getElementById('rek-firma').value.trim();
+      const produkt = document.getElementById('rek-produkt').value.trim();
+      const dataZak = document.getElementById('rek-data').value;
+      const zadanieVal = document.getElementById('rek-zadanie').value;
+      const opis = document.getElementById('rek-opis').value.trim();
+      if (!firma || !produkt || !opis) { document.getElementById('pismo-error').style.display = 'block'; return; }
+      const zadaniaTxt = { zwrot: 'zwrotu pełnej kwoty zapłaconej ceny', naprawa: 'nieodpłatnej naprawy lub wymiany towaru na nowy', odszkodowanie: 'odszkodowania za poniesione straty', inne: 'rozwiązania reklamacji zgodnie z moją propozycją' };
+      const dataZdanie = dataZak ? `w dniu ${new Date(dataZak).toLocaleDateString('pl-PL')}` : 'w ostatnim czasie';
+      tekst = `${nadawca}
+${dzis}
+
+
+${firma}
+
+
+REKLAMACJA TOWARU / USŁUGI
+
+Szanowni Państwo,
+
+Niniejszym składam reklamację dotyczącą: ${produkt}, nabytego ${dataZdanie}.
+
+Opis stwierdzonej wady / problemu:
+${opis}
+
+Na podstawie art. 43a i następnych ustawy z dnia 30 maja 2014 r. o prawach konsumenta (Dz.U. 2014 poz. 827 z późn. zm.) oraz przepisów Kodeksu cywilnego dotyczących rękojmi za wady, żądam ${zadaniaTxt[zadanieVal]}.
+
+Proszę o rozpatrzenie niniejszej reklamacji w terminie 14 dni kalendarzowych od daty jej otrzymania. Brak odpowiedzi w tym terminie będę traktować jako uznanie reklamacji za zasadną zgodnie z art. 43d ust. 2 ustawy o prawach konsumenta.
+
+W przypadku nieuwzględnienia reklamacji zastrzegam sobie prawo do skierowania sprawy do Rzecznika Praw Konsumenta lub na drogę postępowania sądowego.
+
+Z poważaniem,
+
+${nadawca}`;
+
+    } else if (currentPismo === 'mandat') {
+      const nr = document.getElementById('man-nr').value.trim();
+      const dataMan = document.getElementById('man-data').value;
+      const organ = document.getElementById('man-organ').value.trim();
+      const kwota = document.getElementById('man-kwota').value.trim();
+      const uzas = document.getElementById('man-uzasadnienie').value.trim();
+      if (!organ || !uzas) { document.getElementById('pismo-error').style.display = 'block'; return; }
+      const dataZdanie = dataMan ? new Date(dataMan).toLocaleDateString('pl-PL') : 'wskazanej w mandacie';
+      tekst = `${nadawca}
+${dzis}
+
+
+${organ}
+
+
+ODWOŁANIE OD MANDATU KARNEGO
+${nr ? `Nr mandatu: ${nr}` : ''}
+
+Szanowni Państwo,
+
+Na podstawie art. 97 § 2 Kodeksu postępowania w sprawach o wykroczenia, niniejszym składam odwołanie od mandatu karnego${nr ? ` nr ${nr}` : ''} wystawionego w dniu ${dataZdanie}${kwota ? ` na kwotę ${kwota} zł` : ''}.
+
+UZASADNIENIE:
+
+${uzas}
+
+Mając na uwadze powyższe okoliczności, wnoszę o uchylenie przedmiotowego mandatu jako wystawionego bezpodstawnie oraz naruszającego przepisy prawa.
+
+Do niniejszego odwołania jestem gotów/gotowa dołączyć wszelkie dowody potwierdzające zasadność mojego stanowiska.
+
+Z poważaniem,
+
+${nadawca}`;
+
+    } else if (currentPismo === 'wypowiedzenie') {
+      const nadawca2 = document.getElementById('wyp-nadawca').value.trim() || nadawca;
+      const firma = document.getElementById('wyp-firma').value.trim();
+      const typ = document.getElementById('wyp-typ').value;
+      const nr = document.getElementById('wyp-nr').value.trim();
+      const powod = document.getElementById('wyp-powod').value.trim();
+      if (!firma) { document.getElementById('pismo-error').style.display = 'block'; return; }
+      const typTxt = { praca: 'umowy o pracę', najem: 'umowy najmu', abonament: 'umowy abonamentowej', usluga: 'umowy o świadczenie usług' };
+      const okresWypTxt = { praca: 'z zachowaniem okresu wypowiedzenia wynikającego z przepisów Kodeksu pracy', najem: 'z zachowaniem trzymiesięcznego okresu wypowiedzenia', abonament: 'z zachowaniem okresu wypowiedzenia określonego w umowie', usluga: 'z zachowaniem umownego okresu wypowiedzenia' };
+      tekst = `${nadawca2}
+${dzis}
+
+
+${firma}
+
+
+WYPOWIEDZENIE ${typTxt[typ].toUpperCase()}
+${nr ? `Nr umowy: ${nr}` : ''}
+
+Szanowni Państwo,
+
+Niniejszym wypowiadam ${typTxt[typ]}${nr ? ` nr ${nr}` : ''}, ${okresWypTxt[typ]}.
+${powod ? `\nPrzyczyna wypowiedzenia: ${powod}\n` : ''}
+Proszę o potwierdzenie przyjęcia niniejszego wypowiedzenia oraz o przesłanie informacji dotyczących dalszych formalności związanych z rozwiązaniem umowy.
+
+Z poważaniem,
+
+${nadawca2}`;
+
+    } else if (currentPismo === 'skarga') {
+      const adresat = document.getElementById('sk-adresat').value.trim();
+      const dotyczy = document.getElementById('sk-dotyczy').value.trim();
+      const opis = document.getElementById('sk-opis').value.trim();
+      if (!adresat || !opis) { document.getElementById('pismo-error').style.display = 'block'; return; }
+      tekst = `${nadawca}
+${dzis}
+
+
+${adresat}
+${dotyczy ? `Dotyczy: ${dotyczy}` : ''}
+
+
+SKARGA / WNIOSEK
+
+Szanowni Państwo,
+
+Niniejszym składam skargę${dotyczy ? ` na działania firmy/podmiotu: ${dotyczy}` : ''}.
+
+OPIS SYTUACJI I ŻĄDANIA:
+
+${opis}
+
+Wnoszę o niezwłoczne zajęcie się sprawą oraz udzielenie mi odpowiedzi w terminie 30 dni od daty otrzymania niniejszego pisma.
+
+W przypadku braku reakcji lub odpowiedzi niesatysfakcjonującej zastrzegam sobie prawo do podjęcia dalszych kroków prawnych, w tym skierowania sprawy do właściwych organów nadzoru lub sądu.
+
+Z poważaniem,
+
+${nadawca}`;
+    }
+
+    document.getElementById('pismo-error').style.display = 'none';
+
+    const btn = document.getElementById('pismo-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Generuję pismo...';
+
+    setTimeout(() => {
+      const output = document.getElementById('letter-output');
+      const box = document.getElementById('letter-box');
+      output.classList.add('visible');
+      box.className = 'letter-box loading';
+      box.innerHTML = '<span class="spinner"></span> Przygotowuję pismo...';
+
+      setTimeout(() => {
+        box.className = 'letter-box';
+        box.textContent = tekst;
+        btn.disabled = false;
+        btn.textContent = '✨ Generuj pismo z AI';
+        output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1200);
+    }, 100);
+  }
+
+  function kopiujPismo() {
+    const text = document.getElementById('letter-box').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      btn.textContent = '✅ Skopiowano!';
+      setTimeout(() => btn.textContent = '📋 Kopiuj treść', 2000);
+    });
+  }
+</script>
+</body>
+</html>
