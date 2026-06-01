@@ -1052,81 +1052,167 @@
     document.getElementById('odp-results').classList.add('visible');
   }
 
-  async function generujPismo() {
+  function generujPismo() {
     const nadawca = document.getElementById('pismo-nadawca').value.trim();
     if (!nadawca) {
       document.getElementById('pismo-error').style.display = 'block';
       return;
     }
 
-    let prompt = '';
-    const dzisDzien = new Date().toLocaleDateString('pl-PL');
+    const dzis = new Date().toLocaleDateString('pl-PL');
+    let tekst = '';
 
     if (currentPismo === 'reklamacja') {
-      const firma = document.getElementById('rek-firma').value;
-      const produkt = document.getElementById('rek-produkt').value;
-      const data = document.getElementById('rek-data').value;
-      const zadanie = document.getElementById('rek-zadanie').value;
-      const opis = document.getElementById('rek-opis').value;
+      const firma = document.getElementById('rek-firma').value.trim();
+      const produkt = document.getElementById('rek-produkt').value.trim();
+      const dataZak = document.getElementById('rek-data').value;
+      const zadanieVal = document.getElementById('rek-zadanie').value;
+      const opis = document.getElementById('rek-opis').value.trim();
       if (!firma || !produkt || !opis) { document.getElementById('pismo-error').style.display = 'block'; return; }
-      prompt = `Napisz profesjonalne pismo reklamacyjne po polsku w imieniu ${nadawca} do firmy ${firma}. Dotyczy: ${produkt}. Data zakupu: ${data || 'nieznana'}. Żądanie: ${zadanie}. Problem: ${opis}. Data pisma: ${dzisDzien}. Pismo ma być formalne, konkretne, zgodne z prawem konsumenckim. Zawieraj powołanie na podstawy prawne (Ustawa o prawach konsumenta).`;
+      const zadaniaTxt = { zwrot: 'zwrotu pełnej kwoty zapłaconej ceny', naprawa: 'nieodpłatnej naprawy lub wymiany towaru na nowy', odszkodowanie: 'odszkodowania za poniesione straty', inne: 'rozwiązania reklamacji zgodnie z moją propozycją' };
+      const dataZdanie = dataZak ? `w dniu ${new Date(dataZak).toLocaleDateString('pl-PL')}` : 'w ostatnim czasie';
+      tekst = `${nadawca}
+${dzis}
+
+
+${firma}
+
+
+REKLAMACJA TOWARU / USŁUGI
+
+Szanowni Państwo,
+
+Niniejszym składam reklamację dotyczącą: ${produkt}, nabytego ${dataZdanie}.
+
+Opis stwierdzonej wady / problemu:
+${opis}
+
+Na podstawie art. 43a i następnych ustawy z dnia 30 maja 2014 r. o prawach konsumenta (Dz.U. 2014 poz. 827 z późn. zm.) oraz przepisów Kodeksu cywilnego dotyczących rękojmi za wady, żądam ${zadaniaTxt[zadanieVal]}.
+
+Proszę o rozpatrzenie niniejszej reklamacji w terminie 14 dni kalendarzowych od daty jej otrzymania. Brak odpowiedzi w tym terminie będę traktować jako uznanie reklamacji za zasadną zgodnie z art. 43d ust. 2 ustawy o prawach konsumenta.
+
+W przypadku nieuwzględnienia reklamacji zastrzegam sobie prawo do skierowania sprawy do Rzecznika Praw Konsumenta lub na drogę postępowania sądowego.
+
+Z poważaniem,
+
+${nadawca}`;
+
     } else if (currentPismo === 'mandat') {
-      const nr = document.getElementById('man-nr').value;
-      const data = document.getElementById('man-data').value;
-      const organ = document.getElementById('man-organ').value;
-      const kwota = document.getElementById('man-kwota').value;
-      const uzas = document.getElementById('man-uzasadnienie').value;
+      const nr = document.getElementById('man-nr').value.trim();
+      const dataMan = document.getElementById('man-data').value;
+      const organ = document.getElementById('man-organ').value.trim();
+      const kwota = document.getElementById('man-kwota').value.trim();
+      const uzas = document.getElementById('man-uzasadnienie').value.trim();
       if (!organ || !uzas) { document.getElementById('pismo-error').style.display = 'block'; return; }
-      prompt = `Napisz profesjonalne odwołanie od mandatu karnego po polsku w imieniu ${nadawca}. Nr mandatu: ${nr || 'brak'}. Organ: ${organ}. Data: ${data || 'nieznana'}. Kwota: ${kwota || 'nieznana'} zł. Uzasadnienie: ${uzas}. Data pisma: ${dzisDzien}. Odwołanie ma być formalne, z podstawami prawnymi (Kodeks postępowania w sprawach o wykroczenia).`;
+      const dataZdanie = dataMan ? new Date(dataMan).toLocaleDateString('pl-PL') : 'wskazanej w mandacie';
+      tekst = `${nadawca}
+${dzis}
+
+
+${organ}
+
+
+ODWOŁANIE OD MANDATU KARNEGO
+${nr ? `Nr mandatu: ${nr}` : ''}
+
+Szanowni Państwo,
+
+Na podstawie art. 97 § 2 Kodeksu postępowania w sprawach o wykroczenia, niniejszym składam odwołanie od mandatu karnego${nr ? ` nr ${nr}` : ''} wystawionego w dniu ${dataZdanie}${kwota ? ` na kwotę ${kwota} zł` : ''}.
+
+UZASADNIENIE:
+
+${uzas}
+
+Mając na uwadze powyższe okoliczności, wnoszę o uchylenie przedmiotowego mandatu jako wystawionego bezpodstawnie oraz naruszającego przepisy prawa.
+
+Do niniejszego odwołania jestem gotów/gotowa dołączyć wszelkie dowody potwierdzające zasadność mojego stanowiska.
+
+Z poważaniem,
+
+${nadawca}`;
+
     } else if (currentPismo === 'wypowiedzenie') {
-      const nadawca2 = document.getElementById('wyp-nadawca').value;
-      const firma = document.getElementById('wyp-firma').value;
+      const nadawca2 = document.getElementById('wyp-nadawca').value.trim() || nadawca;
+      const firma = document.getElementById('wyp-firma').value.trim();
       const typ = document.getElementById('wyp-typ').value;
-      const nr = document.getElementById('wyp-nr').value;
-      const powod = document.getElementById('wyp-powod').value;
+      const nr = document.getElementById('wyp-nr').value.trim();
+      const powod = document.getElementById('wyp-powod').value.trim();
       if (!firma) { document.getElementById('pismo-error').style.display = 'block'; return; }
-      prompt = `Napisz formalne wypowiedzenie ${typ} po polsku. Nadawca: ${nadawca2 || nadawca}. Adresat: ${firma}. Nr umowy: ${nr || 'brak'}. Powód: ${powod || 'nie podano'}. Data: ${dzisDzien}. Pismo ma być zgodne z polskim prawem, zwięzłe i formalne.`;
+      const typTxt = { praca: 'umowy o pracę', najem: 'umowy najmu', abonament: 'umowy abonamentowej', usluga: 'umowy o świadczenie usług' };
+      const okresWypTxt = { praca: 'z zachowaniem okresu wypowiedzenia wynikającego z przepisów Kodeksu pracy', najem: 'z zachowaniem trzymiesięcznego okresu wypowiedzenia', abonament: 'z zachowaniem okresu wypowiedzenia określonego w umowie', usluga: 'z zachowaniem umownego okresu wypowiedzenia' };
+      tekst = `${nadawca2}
+${dzis}
+
+
+${firma}
+
+
+WYPOWIEDZENIE ${typTxt[typ].toUpperCase()}
+${nr ? `Nr umowy: ${nr}` : ''}
+
+Szanowni Państwo,
+
+Niniejszym wypowiadam ${typTxt[typ]}${nr ? ` nr ${nr}` : ''}, ${okresWypTxt[typ]}.
+${powod ? `\nPrzyczyna wypowiedzenia: ${powod}\n` : ''}
+Proszę o potwierdzenie przyjęcia niniejszego wypowiedzenia oraz o przesłanie informacji dotyczących dalszych formalności związanych z rozwiązaniem umowy.
+
+Z poważaniem,
+
+${nadawca2}`;
+
     } else if (currentPismo === 'skarga') {
-      const adresat = document.getElementById('sk-adresat').value;
-      const dotyczy = document.getElementById('sk-dotyczy').value;
-      const opis = document.getElementById('sk-opis').value;
+      const adresat = document.getElementById('sk-adresat').value.trim();
+      const dotyczy = document.getElementById('sk-dotyczy').value.trim();
+      const opis = document.getElementById('sk-opis').value.trim();
       if (!adresat || !opis) { document.getElementById('pismo-error').style.display = 'block'; return; }
-      prompt = `Napisz formalną skargę/wniosek po polsku w imieniu ${nadawca} do: ${adresat}. Dotyczy firmy/osoby: ${dotyczy || 'brak'}. Opis sytuacji i żądania: ${opis}. Data: ${dzisDzien}. Pismo ma być formalne, konkretne, z powołaniem się na odpowiednie przepisy prawa.`;
+      tekst = `${nadawca}
+${dzis}
+
+
+${adresat}
+${dotyczy ? `Dotyczy: ${dotyczy}` : ''}
+
+
+SKARGA / WNIOSEK
+
+Szanowni Państwo,
+
+Niniejszym składam skargę${dotyczy ? ` na działania firmy/podmiotu: ${dotyczy}` : ''}.
+
+OPIS SYTUACJI I ŻĄDANIA:
+
+${opis}
+
+Wnoszę o niezwłoczne zajęcie się sprawą oraz udzielenie mi odpowiedzi w terminie 30 dni od daty otrzymania niniejszego pisma.
+
+W przypadku braku reakcji lub odpowiedzi niesatysfakcjonującej zastrzegam sobie prawo do podjęcia dalszych kroków prawnych, w tym skierowania sprawy do właściwych organów nadzoru lub sądu.
+
+Z poważaniem,
+
+${nadawca}`;
     }
 
     document.getElementById('pismo-error').style.display = 'none';
+
     const btn = document.getElementById('pismo-btn');
     btn.disabled = true;
     btn.textContent = '⏳ Generuję pismo...';
 
-    const output = document.getElementById('letter-output');
-    const box = document.getElementById('letter-box');
-    output.classList.add('visible');
-    box.className = 'letter-box loading';
-    box.innerHTML = '<span class="spinner"></span> AI pisze Twoje pismo...';
+    setTimeout(() => {
+      const output = document.getElementById('letter-output');
+      const box = document.getElementById('letter-box');
+      output.classList.add('visible');
+      box.className = 'letter-box loading';
+      box.innerHTML = '<span class="spinner"></span> Przygotowuję pismo...';
 
-    try {
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 1000,
-          messages: [{ role: 'user', content: prompt }]
-        })
-      });
-      const data = await response.json();
-      const text = data.content?.map(i => i.text || '').join('') || 'Błąd generowania pisma.';
-      box.className = 'letter-box';
-      box.textContent = text;
-    } catch (e) {
-      box.className = 'letter-box';
-      box.textContent = 'Wystąpił błąd połączenia. Spróbuj ponownie.';
-    }
-
-    btn.disabled = false;
-    btn.textContent = '✨ Generuj pismo z AI';
-    output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        box.className = 'letter-box';
+        box.textContent = tekst;
+        btn.disabled = false;
+        btn.textContent = '✨ Generuj pismo z AI';
+        output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1200);
+    }, 100);
   }
 
   function kopiujPismo() {
